@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Кто на крыше?</title>
+<meta name="claude:search" content="Browser stealth prank game in a 3D cartoon style. A roofer in an orange helmet sneaks through a cutaway village house, finds items, sets traps on the stove, chimney, antenna and bed, knocks on the roof and runs away before the grumpy owner Vasile catches him. Seven houses with traps, hide-the-object and secret roof repair missions, in Russian, Romanian and English.">
+<meta name="description" content="Мастер-кровельщик против Василе: семь домов, ловушки, прятки и тайный ремонт крыши. Игра на русском, румынском и английском.">
+<link rel="canonical" href="https://3d.moldovavr.com/game/">
+<link rel="icon" href="img/logo.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Кто на крыше? / Cine-i pe acoperiș?">
+<meta property="og:description" content="Семь домов, ловушки, прятки и тайный ремонт крыши. Не попадитесь Василе!">
+<meta property="og:url" content="https://3d.moldovavr.com/game/">
+<meta property="og:image" content="https://3d.moldovavr.com/game/img/cover.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;900&display=swap">
+<style>
+:root{--red:#b3322a;--deep:#6f1a18;--cream:#fff6e4;--ink:#2a1512;--sun:#ffc93c;--blue:#2f6fa8}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#1b2436;color:var(--ink);font:500 16px/1.4 Rubik,system-ui,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none}
+button{font:inherit;color:inherit;border:0;cursor:pointer}
+button:focus-visible{outline:4px solid #fff;outline-offset:2px}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;visibility:hidden}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="Кто на крыше?"></canvas>
+
+<style>
+#hud{position:fixed;inset:0;pointer-events:none;display:flex;flex-direction:column;justify-content:space-between;padding:10px;padding-bottom:max(10px,env(safe-area-inset-bottom))}
+#hud>*{display:flex;gap:8px;align-items:flex-start;justify-content:space-between}
+#hud button{pointer-events:auto}
+#jobs{display:flex;flex-wrap:wrap;gap:6px}
+.job{position:relative;width:52px;height:52px;border-radius:14px;background:var(--cream);box-shadow:0 3px 0 #0005;display:grid;place-items:center;padding:0}
+.job.done{background:#8fce5b}
+.job.done::after{content:"";position:absolute;right:-3px;top:-3px;width:20px;height:20px;border-radius:50%;background:#2c7a1f;box-shadow:inset 0 0 0 3px #fff}
+.job.set{background:var(--sun)}
+.pic{width:38px;height:38px;background:url(img/items.png) no-repeat}
+#right{display:flex;gap:6px;align-items:center;flex:none}
+#lives{display:flex;gap:2px;padding:4px 8px;border-radius:14px;background:#0006}
+#lives i{width:30px;height:28px;background:url(img/m_pose.png) -97px -1px/300px auto;border-radius:8px}
+#lives i.off{filter:grayscale(1) brightness(.5)}
+@media (max-width:640px){#hud>:first-child{flex-direction:column-reverse}#right{align-self:flex-end}#right .logo{width:46px}}
+.sq{width:48px;height:48px;border-radius:14px;background:var(--cream);box-shadow:0 3px 0 #0005;font-weight:900;font-size:20px;padding:0}
+#say{max-width:min(560px,92vw);background:var(--cream);border-radius:16px;padding:10px 16px;font-weight:700;text-align:center;box-shadow:0 4px 0 #0005;transition:opacity .2s}
+@media (min-width:900px){#say{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);max-width:calc(100vw - 640px)}}
+#acts{align-items:flex-end}
+#bag{display:flex;gap:6px;flex-wrap:wrap}
+.slot{width:56px;height:56px;border-radius:14px;background:#0007;display:grid;place-items:center;border:2px solid #fff6}
+.act{min-width:84px;height:64px;border-radius:18px;background:var(--red);color:#fff;font-weight:900;font-size:15px;box-shadow:0 4px 0 var(--deep);padding:0 12px}
+.act:active{transform:translateY(3px);box-shadow:0 1px 0 var(--deep)}
+.act:disabled{filter:grayscale(.8) brightness(.75)}
+.act.on{background:var(--sun);color:var(--ink);box-shadow:0 4px 0 #a87b00}
+@media (max-width:420px){.act{min-width:70px;padding:0 9px;font-size:14px}.slot{width:44px;height:44px}}
+@media (max-height:500px){.job{width:44px;height:44px}.job .pic{zoom:.85}.act{height:50px}.slot{width:46px;height:46px}#say{position:fixed;bottom:10px;left:50%;transform:translateX(-50%);max-width:calc(100vw - 560px);min-width:230px;font-size:14px;line-height:1.25;padding:7px 12px}}
+#btns{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+</style>
+<div id="hud" hidden>
+  <div><div id="jobs"></div><div id="right"><img class="logo" src="img/logo.png" alt="Acoperiș pentru Fiecare"><div id="lives"></div><button class="sq" id="snd" aria-label="Sound">♪</button><button class="sq" id="hint">?</button><button class="sq" id="pause" aria-label="Menu">II</button></div></div>
+  <div style="flex:1;align-items:flex-end;justify-content:center;padding-bottom:10px"><div id="say" hidden></div></div>
+  <div id="acts"><div id="bag"></div><div id="btns"><button class="act" id="bSoap"></button><button class="act" id="bKnock"></button><button class="act" id="bRun"></button></div></div>
+</div>
+
+<style>
+.scr{position:fixed;inset:0;overflow:auto;touch-action:pan-y;display:grid;place-items:safe center;padding:16px;background:linear-gradient(#0d1a3466,#0d1a34cc)}
+.box{width:min(860px,100%);text-align:center;color:#fff}
+.box h1{font-weight:900;font-size:clamp(40px,9vw,84px);line-height:.95;margin:0 0 10px;color:var(--sun);text-shadow:0 5px 0 var(--deep),0 9px 24px #0009;letter-spacing:-.02em}
+.box p{margin:0 auto 16px;max-width:560px;font-size:17px;text-shadow:0 2px 6px #000a}
+#lang{display:inline-flex;gap:4px;background:#0006;border-radius:14px;padding:4px;margin-bottom:14px}
+#lang button{background:none;color:#fff;height:44px;min-width:52px;border-radius:11px;font-weight:700}
+#lang button.on{background:var(--cream);color:var(--ink)}
+#levels{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(190px,42vw),1fr));gap:12px}
+.lv em{position:absolute;left:8px;top:8px;font-style:normal;font-size:13px;font-weight:700;padding:3px 9px;border-radius:9px;background:var(--sun)}
+.lv em.hide{background:#8fd0ff}.lv em.fix{background:#9fdc72}.lv em.mix{background:#ffb1a4}
+.logo{width:52px;height:auto;padding:4px 5px;border-radius:10px;background:#fffc;display:block}
+.logo.big{width:104px;margin:20px auto 0;padding:9px}.logo.end{width:66px;margin:14px auto 0;background:none;padding:0}
+#eList{display:grid;gap:6px;margin:0 0 18px;text-align:left}#eList div{display:grid;grid-template-columns:44px 1fr;align-items:center;gap:10px;background:#ffe3a3;border-radius:12px;padding:5px 12px;min-height:46px}#eList .pic{justify-self:center}
+.lv{position:relative;border-radius:20px;overflow:hidden;background:var(--cream);color:var(--ink);padding:0 0 12px;box-shadow:0 6px 0 #0006;text-align:center}
+.lv span{display:block;height:112px;background-size:210%;background-position:50% 22%}
+.lv b{display:block;font-weight:900;font-size:17px;line-height:1.15;margin:10px 8px 0}
+.lv:disabled{filter:grayscale(1) brightness(.7);cursor:default}
+.stars{display:flex;justify-content:center;gap:4px;margin-top:6px}
+.stars i{width:26px;height:26px;background:#cbb;clip-path:polygon(50% 0,63% 34%,100% 37%,71% 60%,81% 97%,50% 76%,19% 97%,29% 60%,0 37%,37% 34%)}
+.stars i.on{background:#f2a900}
+.card{background:var(--cream);color:var(--ink);border-radius:26px;padding:24px 20px;max-width:520px;margin:auto;box-shadow:0 8px 0 #0007}
+.card h2{font-weight:900;font-size:clamp(28px,6vw,40px);line-height:1.05;margin:0 0 8px;color:var(--red)}
+.card p{text-shadow:none;font-size:16px}
+.card .stars i{width:52px;height:52px}
+.tip{display:grid;grid-template-columns:72px 1fr;gap:12px;align-items:center;text-align:left;background:#ffe3a3;border-radius:16px;padding:10px 14px;margin:16px 0}
+.tip i{width:72px;height:72px;border-radius:50%;background:#ffc93c url(img/m_pose.png) -310px 0/542px auto}
+.row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+#load{color:#fff;font-weight:700}
+#how{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:18px 0 0;text-align:left;font-size:15px}
+#how div{background:#0007;border-radius:14px;padding:10px 12px}
+</style>
+<div class="scr" id="menu"><div class="box">
+  <div id="lang"><button data-l="ru">RU</button><button data-l="ro">RO</button><button data-l="en">EN</button></div>
+  <h1 id="ttl">Кто на крыше?</h1><p id="sub"></p>
+  <div id="load">0%</div><div id="levels" hidden></div><div id="how" hidden></div>
+  <img class="logo big" src="img/logo.png" alt="Acoperiș pentru Fiecare">
+</div></div>
+<div class="scr" id="end" hidden><div class="box"><div class="card">
+  <h2 id="eT"></h2><p id="eP"></p><div class="stars" id="eS"></div>
+  <div id="eList" hidden></div>
+  <div class="tip" id="eTip"><i></i><span id="eTx"></span></div>
+  <div class="row"><button class="act" id="eMenu"></button><button class="act" id="eAgain"></button><button class="act on" id="eNext"></button></div>
+  <img class="logo end" src="img/logo.png" alt="Acoperiș pentru Fiecare">
+</div></div></div>
+<script src="text.js"></script>
+<script src="houses.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
