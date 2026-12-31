@@ -608,7 +608,7 @@ function step(dt) {
     if (G.mode === 'won') { G.wt -= dt; if (G.wt < 3 && !G.cheer) { G.cheer = true; voice('ha', true); SFX.win(); const a = pos(G.p); for (let i = 0; i < 70; i++) fx('conf', a.x, a.y - 80, { vx: (Math.random() - .5) * 420, vy: -120 - Math.random() * 260, life: 2.4 }); } if (G.wt <= 0) finish(true); }
     if (now > sayT) $('say').hidden = true; $('bKnock').disabled = G.knockT > 0 || !'RA'.includes(G.p.s); music();
   }
-  camera(dt); draw();
+  camera(dt); draw(); placeMark();
 }
 
 // ---------------------------------------------------------------- panels
@@ -619,11 +619,12 @@ function hud() {
   $('bag').replaceChildren(...G.bag.map(i => { const e = document.createElement('div'); e.className = 'slot'; e.append(pic(i)); return e; }));
   $('coins').lastChild.textContent = G.coins; $('bSoap').textContent = T.soap + ' ×' + G.soap; $('bRun').textContent = G.run ? T.run : T.sneak; $('bRun').classList.toggle('on', G.run);
 }
-function hudWords() { $('bKnock').textContent = T.knock; $('bJump').textContent = T.jump; }
+function hudWords() { $('bRoof').setAttribute('aria-label', ROOFTEXT[save.lang].open); $('bRoof').title = ROOFTEXT[save.lang].open; $('bKnock').textContent = T.knock; $('bJump').textContent = T.jump; }
 function finish(won) {
   G.mode = 'over'; $('hud').hidden = true; const n = G.n, stars = won ? G.lives : 0; save.coins = (save.coins || 0) + G.coins; G.coins = 0; store(); if (won) { save.stars[n] = Math.max(save.stars[n], stars); store(); }
-  panel(won ? T.win : T.lose, won ? T.winP(G.score) : T.loseP, stars, won ? T.tips[n] : null, won && n < LEVELS.length - 1 ? [T.next, () => brief(n + 1)] : null);
+  panel(won ? T.win : T.lose, won ? T.winP(G.score) : T.loseP, stars, won ? T.tips[n] : null, won && n < LEVELS.length - 1 ? [T.next, () => meet(n + 1)] : null);
 }
+function meet(n) { menu(); $('menu').hidden = true; showPlace(n, () => brief(n)); }   // the place and its roof come first
 function brief(n) {                                  // what to do on this level
   menu(); $('menu').hidden = true; const L = LEVELS[n]; panel((n + 1) + '. ' + T.levels[n], T.brief[L.kind], null, T.fresh[n], [T.go, () => { initSound(); loadVoices(); start(n); }]); $('eAgain').hidden = true;
   $('eList').replaceChildren(...Object.keys(L.jobs).map(j => { const d = document.createElement('div'), t = document.createElement('span'); t.textContent = T.jobs[j]; d.append(pic(L.jobs[j].item), t); return d; })); $('eList').hidden = false;
@@ -638,12 +639,12 @@ function menu() {
   if (G) G.mode = 'over'; $('end').hidden = $('hud').hidden = true; $('menu').hidden = false; document.documentElement.lang = save.lang; document.title = T.title; $('ttl').textContent = T.title; $('sub').textContent = T.sub;
   $('purse').hidden = !save.coins; $('purse').lastChild.textContent = save.coins || 0;
   document.querySelectorAll('#lang button').forEach(b => { b.classList.toggle('on', b.dataset.l === save.lang); });
-  $('levels').replaceChildren(...LEVELS.map((L, i) => { const b = document.createElement('button'); b.className = 'lv'; const s = document.createElement('span'); s.style.backgroundImage = `url(img/${FILES[HOUSES[L.house].bg]})`; const m = document.createElement('em'); m.className = L.kind; m.textContent = T.kinds[L.kind]; const t = document.createElement('b'); t.textContent = (i + 1) + '. ' + T.levels[i]; const r = document.createElement('div'); r.className = 'stars'; for (let k = 0; k < 3; k++) { const e = document.createElement('i'); if (k < save.stars[i]) e.className = 'on'; r.append(e); } b.append(s, m, t, r); b.onclick = () => { initSound(); loadVoices(); brief(i); }; return b; }));
+  $('levels').replaceChildren(...LEVELS.map((L, i) => { const b = document.createElement('button'); b.className = 'lv'; const s = document.createElement('span'); s.style.backgroundImage = `url(img/${FILES[HOUSES[L.house].bg]})`; const m = document.createElement('em'); m.className = L.kind; m.textContent = T.kinds[L.kind]; const t = document.createElement('b'); t.textContent = (i + 1) + '. ' + T.levels[i]; const w = document.createElement('u'); w.textContent = T.placeName[i]; const r = document.createElement('div'); r.className = 'stars'; for (let k = 0; k < 3; k++) { const e = document.createElement('i'); if (k < save.stars[i]) e.className = 'on'; r.append(e); } b.append(s, m, t, w, r); b.onclick = () => { initSound(); loadVoices(); meet(i); }; return b; }));
   $('how').replaceChildren(...T.how.map(t => { const d = document.createElement('div'); d.textContent = t; return d; }));
 }
 document.querySelectorAll('#lang button').forEach(b => { b.onclick = () => { save.lang = b.dataset.l; T = TEXT[save.lang]; store(); menu(); }; });
 $('bSoap').onclick = soap; $('bJump').addEventListener('pointerdown', ev => { ev.preventDefault(); jump(); }); $('bJump').onclick = ev => { if (ev.detail === 0) jump(); };
-for (const n of ['coins', 'purse']) $(n).prepend(pic(COIN)); $('bKnock').onclick = knock; $('bRun').onclick = () => { G.run = !G.run; hud(); }; $('hint').onclick = () => hint(); $('pause').onclick = pause; $('eMenu').onclick = menu; $('eAgain').onclick = () => start(G.n);
+for (const n of ['coins', 'purse']) $(n).prepend(pic(COIN)); $('bKnock').onclick = knock; $('bRun').onclick = () => { G.run = !G.run; hud(); }; $('hint').onclick = () => hint(); $('pause').onclick = pause; $('bRoof').onclick = roofCard; $('eMenu').onclick = menu; $('eAgain').onclick = () => start(G.n);
 $('snd').onclick = () => { save.mute = !save.mute; store(); if (out) out.gain.value = save.mute ? 0 : .5; for (const a of Object.values(VO)) a.muted = save.mute; $('snd').style.opacity = save.mute ? .45 : 1; };
 $('snd').style.opacity = save.mute ? .45 : 1;
 
@@ -656,12 +657,19 @@ cv.addEventListener('pointerdown', ev => {
   let s; if (x > 300 && x < 1080 && y > 160) s = ['A', 'U', 'M', 'G'].find(f => (f !== 'M' || (HS.y && HS.y.M)) && y < floorY(f, x) + 15) || 'Y'; else s = x > 200 && x < 1160 && y < floorY('R', x) + 50 ? 'R' : y > 420 || x < 200 || x > 1160 ? 'Y' : 'R'; goTo(s, x);
 });
 const KEY = { ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right', ArrowUp: 'up', KeyW: 'up', ArrowDown: 'down', KeyS: 'down', ShiftLeft: 'shift', ShiftRight: 'shift' };
+// Use the nearest thing on this floor, or step out of hiding. Tells whether there was anything to do.
+function act(reach) {
+  const p = G.p; if (p.hid) { p.hid = null; return true; } if (p.link) return false; let best = null, bd = 999;
+  for (const n in OBJ) { const o = OBJ[n], d = Math.abs(o.x - p.x), only = o.hide && !jobAt(n) && !(o.box && !G.open[n]) && G.v.st !== 'chase'; if (o.s === p.s && d < reach && d + (only ? 90 : 0) < bd && active(n)) { bd = d + (only ? 90 : 0); best = n; } }
+  if (!best) return false; goTo(p.s, OBJ[best].x, best); return true;
+}
 addEventListener('keydown', ev => {
   if (!G || G.mode !== 'play') return; const k = KEY[ev.code]; if (k) { keys[k] = true; ev.preventDefault(); } if (ev.repeat) return; const p = G.p;
   if (k === 'up' || k === 'down') { const a = pos(p); let best = null, bd = 60; if (p.link) { const [q, r] = ends(p.link.l), z = (floorY(q.s, q.x) < floorY(r.s, r.x)) === (k === 'up') ? q : r; goTo(z.s, z.x); return; } for (const l of LINKS) for (const [m, o] of [[ends(l)[0], ends(l)[1]], [ends(l)[1], ends(l)[0]]]) { if (m.s !== p.s || !passable(l, p) || (l.oneway && m.s === l.b)) continue; const up = floorY(o.s, o.x) < floorY(m.s, m.x), d = Math.abs(m.x - a.x); if (up === (k === 'up') && d < bd) { bd = d; best = o; } } if (best) goTo(best.s, best.x); }
-  if (ev.code === 'Space') { ev.preventDefault(); jump(); }
-  if (ev.code === 'KeyE' || ev.code === 'Enter') { ev.preventDefault(); let best = null, bd = 55; if (p.hid) { p.hid = null; return; } for (const n in OBJ) { const o = OBJ[n], use = active(n), d = Math.abs(o.x - p.x); if (use && !p.link && o.s === p.s && d < bd) { bd = d; best = n; } } if (best) goTo(p.s, OBJ[best].x, best); }
-  if (ev.code === 'KeyQ') soap(); if (ev.code === 'KeyF') knock(); if (ev.code === 'Escape') pause();
+  if (ev.code === 'Space') { ev.preventDefault(); if (!act(70)) jump(); }        // the thing beside you first, a jump otherwise
+  if (ev.code === 'KeyJ') jump();
+  if (ev.code === 'KeyE' || ev.code === 'Enter') { ev.preventDefault(); act(70); }
+  if (ev.code === 'KeyQ') soap(); if (ev.code === 'KeyF') knock(); if (ev.code === 'KeyR') roofCard(); if (ev.code === 'Escape') pause();
 });
 addEventListener('keyup', ev => { const k = KEY[ev.code]; if (k) keys[k] = false; });
 addEventListener('blur', () => { keys = {}; }); document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); });

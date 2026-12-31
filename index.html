@@ -66,6 +66,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block;visibility:hi
   <div><div id="jobs"></div><div id="right"><img class="logo" src="img/logo.png" alt="Acoperiș pentru Fiecare"><div class="coin" id="coins"><span>0</span></div><div id="lives"></div><button class="sq" id="snd" aria-label="Sound">♪</button><button class="sq" id="hint">?</button><button class="sq" id="pause" aria-label="Menu">II</button></div></div>
   <div style="flex:1;align-items:flex-end;justify-content:center;padding-bottom:10px"><div id="say" hidden></div></div>
   <div id="acts"><div id="bag"></div><div id="btns"><button class="act" id="bSoap"></button><button class="act" id="bKnock"></button><button class="act" id="bRun"></button><button class="act" id="bJump"></button></div></div>
+  <button id="bRoof" aria-label="Roof"><svg viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="15.5" fill="#ffc93c" stroke="#fff" stroke-width="3"/><path d="M8 15l9-6.500 9 6.500M8 20l9-6.500 9 6.500M8 25l9-6.500 9 6.500" fill="none" stroke="#2a1512" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
 </div>
 
 <style>
@@ -85,6 +86,8 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block;visibility:hi
 .lv{position:relative;border-radius:20px;overflow:hidden;background:var(--cream);color:var(--ink);padding:0 0 12px;box-shadow:0 6px 0 #0006;text-align:center}
 .lv span{display:block;height:112px;background-size:210%;background-position:50% 22%}
 .lv b{display:block;font-weight:900;font-size:17px;line-height:1.15;margin:10px 8px 0}
+.lv{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start}.lv span{flex:none}.lv .stars{margin-top:auto;padding-top:8px}
+.lv u{display:block;text-decoration:none;font-size:14px;font-weight:500;line-height:1.25;margin:4px 8px 0;color:#7a4a1e}
 .lv:disabled{filter:grayscale(1) brightness(.7);cursor:default}
 .stars{display:flex;justify-content:center;gap:4px;margin-top:6px}
 .stars i{width:26px;height:26px;background:#cbb;clip-path:polygon(50% 0,63% 34%,100% 37%,71% 60%,81% 97%,50% 76%,19% 97%,29% 60%,0 37%,37% 34%)}
@@ -114,8 +117,43 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block;visibility:hi
   <div class="row"><button class="act" id="eMenu"></button><button class="act" id="eAgain"></button><button class="act on" id="eNext"></button></div>
   <img class="logo end" src="img/logo.png" alt="Acoperiș pentru Fiecare">
 </div></div></div>
-<script src="text.js"></script>
-<script src="houses.js"></script>
-<script src="game.js"></script>
+<style>
+#hud>#bRoof{position:fixed;left:0;top:0;width:48px;height:48px;padding:5px;display:block;background:none;will-change:transform}
+#bRoof svg{display:block;width:38px;height:38px;filter:drop-shadow(0 2px 3px #0008);animation:mark 1.8s ease-in-out infinite}
+@media (max-height:500px){#place .row{position:static!important}}
+@keyframes mark{50%{transform:scale(1.16)}}
+#place .card{max-width:820px;text-align:left;padding:0;overflow:clip}
+#rPic{height:clamp(90px,15vh,140px);background-size:cover;background-position:50% 18%}
+.rIn{padding:18px 22px 20px}
+#rW{font-weight:700;color:#7a4a1e;margin:0 0 6px}
+#place .card h2{margin:0 0 2px}
+#place .card p{max-width:64ch;margin:0 0 14px}
+#place h3{font-weight:900;font-size:22px;line-height:1.1;margin:0}
+.rHead{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline;margin-bottom:6px}#rTap{font-size:15px;color:#7a4a1e}
+.rBody{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:18px;align-items:center}
+#rSvg svg{display:block;width:100%;max-height:52vh}
+.sheet{cursor:pointer;transition:transform .25s cubic-bezier(.2,.8,.2,1);filter:saturate(.55)}.sheet.on{filter:none;transform:translateX(16px)}
+.num circle{fill:var(--cream);stroke:var(--ink);stroke-width:2}.num text{font:900 16px Rubik,sans-serif;text-anchor:middle;fill:var(--ink)}.sheet.on .num circle{fill:var(--sun)}
+#rList{display:grid;gap:5px}
+#rList button{display:grid;grid-template-columns:28px 1fr;column-gap:10px;align-items:center;text-align:left;min-height:44px;padding:7px 12px;border-radius:12px;background:#ffe9bd}
+#rList i{font-style:normal;font-weight:900;width:28px;height:28px;border-radius:50%;background:var(--cream);display:grid;place-items:center;font-size:15px}
+#rList b{font-weight:700;line-height:1.2}#rList span{grid-column:2;font-size:15px;line-height:1.35;display:none;padding-top:3px}
+#rList .on{background:var(--sun)}#rList .on span{display:block}
+#place .row{position:sticky;bottom:0;background:var(--cream);padding:10px 0 14px;margin:0 -22px}.rIn{padding-bottom:0!important}
+#rNote{font-size:14px;color:#6b4a35}#place .card #rNote{margin:10px 0 4px}
+@media (max-width:640px){.rBody{grid-template-columns:1fr;gap:8px}#rSvg svg{max-height:44vh}.rIn{padding:16px 16px 18px}#place{padding:10px}}
+</style>
+<div class="scr" id="place" hidden><div class="box" style="max-width:820px"><div class="card">
+  <div id="rPic"></div><div class="rIn">
+  <h2 id="rT"></h2><div id="rW"></div><p id="rP"></p>
+  <div class="rHead"><h3 id="rH"></h3><span id="rTap"></span></div>
+  <div class="rBody"><div id="rSvg"></div><div id="rList"></div></div>
+  <p id="rNote"></p>
+  <div class="row"><button class="act" id="rMenu"></button><button class="act on" id="rGo"></button></div>
+  </div></div></div></div>
+<script src="text.js?v=8"></script>
+<script src="houses.js?v=8"></script>
+<script src="roof.js?v=8"></script>
+<script src="game.js?v=8"></script>
 </body>
 </html>
