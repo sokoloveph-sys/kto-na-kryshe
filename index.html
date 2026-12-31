@@ -43,7 +43,8 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block;visibility:hi
 #lives{display:flex;gap:2px;padding:4px 8px;border-radius:14px;background:#0006}
 #lives i{width:30px;height:28px;background:url(img/m_pose.png) -97px -1px/300px auto;border-radius:8px}
 #lives i.off{filter:grayscale(1) brightness(.5)}
-@media (max-width:640px){#hud>:first-child{flex-direction:column-reverse}#right{align-self:flex-end}#right .logo{width:46px}}
+@media (max-width:640px){#hud>:first-child{flex-direction:column-reverse}#right{align-self:flex-end}#right .logo{width:42px}#right{gap:4px}#lives{padding:4px}#lives i{width:24px;height:26px;background-position:-99px -1px}.coin{padding:4px 7px 4px 3px;font-size:15px}.sq{width:44px}}
+@media (max-width:380px){#right .logo{width:34px;padding:3px}#right{gap:3px}#lives i{width:21px;background-position:-101px -1px}}
 .sq{width:48px;height:48px;border-radius:14px;background:var(--cream);box-shadow:0 3px 0 #0005;font-weight:900;font-size:20px;padding:0}
 #say{max-width:min(560px,92vw);background:var(--cream);border-radius:16px;padding:10px 16px;font-weight:700;text-align:center;box-shadow:0 4px 0 #0005;transition:opacity .2s}
 @media (min-width:900px){#say{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);max-width:calc(100vw - 640px)}}
@@ -55,13 +56,16 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block;visibility:hi
 .act:disabled{filter:grayscale(.8) brightness(.75)}
 .act.on{background:var(--sun);color:var(--ink);box-shadow:0 4px 0 #a87b00}
 @media (max-width:420px){.act{min-width:70px;padding:0 9px;font-size:14px}.slot{width:44px;height:44px}}
-@media (max-height:500px){.job{width:44px;height:44px}.job .pic{zoom:.85}.act{height:50px}.slot{width:46px;height:46px}#say{position:fixed;bottom:10px;left:50%;transform:translateX(-50%);max-width:calc(100vw - 560px);min-width:230px;font-size:14px;line-height:1.25;padding:7px 12px}}
+@media (max-height:500px){.job{width:44px;height:44px}.job .pic{zoom:.85}.act{height:50px}.slot{width:46px;height:46px}#say{position:fixed;bottom:70px;left:50%;transform:translateX(-50%);max-width:60vw;font-size:14px;line-height:1.25;padding:7px 12px}}
+.coin{display:flex;align-items:center;gap:5px;font-weight:900;font-size:18px;color:#fff;background:#0006;border-radius:14px;padding:5px 11px 5px 6px}.coin .pic{zoom:.7}#purse{width:max-content;margin:0 auto 14px}
+#bJump{background:#2f8f3a;box-shadow:0 4px 0 #17561f}#bJump:active{box-shadow:0 1px 0 #17561f}
+@media (max-width:640px){#acts{flex-direction:column;align-items:flex-end}#bag{align-self:flex-start}#btns{flex-wrap:nowrap}.act{min-width:0}}
 #btns{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
 </style>
 <div id="hud" hidden>
-  <div><div id="jobs"></div><div id="right"><img class="logo" src="img/logo.png" alt="Acoperiș pentru Fiecare"><div id="lives"></div><button class="sq" id="snd" aria-label="Sound">♪</button><button class="sq" id="hint">?</button><button class="sq" id="pause" aria-label="Menu">II</button></div></div>
+  <div><div id="jobs"></div><div id="right"><img class="logo" src="img/logo.png" alt="Acoperiș pentru Fiecare"><div class="coin" id="coins"><span>0</span></div><div id="lives"></div><button class="sq" id="snd" aria-label="Sound">♪</button><button class="sq" id="hint">?</button><button class="sq" id="pause" aria-label="Menu">II</button></div></div>
   <div style="flex:1;align-items:flex-end;justify-content:center;padding-bottom:10px"><div id="say" hidden></div></div>
-  <div id="acts"><div id="bag"></div><div id="btns"><button class="act" id="bSoap"></button><button class="act" id="bKnock"></button><button class="act" id="bRun"></button></div></div>
+  <div id="acts"><div id="bag"></div><div id="btns"><button class="act" id="bSoap"></button><button class="act" id="bKnock"></button><button class="act" id="bRun"></button><button class="act" id="bJump"></button></div></div>
 </div>
 
 <style>
@@ -99,6 +103,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block;visibility:hi
 <div class="scr" id="menu"><div class="box">
   <div id="lang"><button data-l="ru">RU</button><button data-l="ro">RO</button><button data-l="en">EN</button></div>
   <h1 id="ttl">Кто на крыше?</h1><p id="sub"></p>
+  <div class="coin" id="purse" hidden><span>0</span></div>
   <div id="load">0%</div><div id="levels" hidden></div><div id="how" hidden></div>
   <img class="logo big" src="img/logo.png" alt="Acoperiș pentru Fiecare">
 </div></div>
